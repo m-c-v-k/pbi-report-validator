@@ -306,8 +306,8 @@ jobs:
           git checkout -- tests/fixtures/sales_v1
           git clean -fdq tests/fixtures/sales_v1
 
-      # git-aware runs do not take the data or AI inputs yet, and old and
-      # new go together.
+      # git-aware runs do not take the data or AI inputs yet, base must not
+      # look like an option, and old and new go together.
       - name: Run the action with base and data
         id: base-data
         continue-on-error: true
@@ -315,6 +315,13 @@ jobs:
         with:
           base: HEAD
           data: true
+
+      - name: Run the action with a base that looks like an option
+        id: dash-base
+        continue-on-error: true
+        uses: ./
+        with:
+          base: --output=x
 
       - name: Run the action with only old
         id: only-old
@@ -327,10 +334,14 @@ jobs:
         env:
           BASE_DATA: ${{ steps.base-data.outcome }}
           BASE_DATA_JSON: ${{ steps.base-data.outputs.json }}
+          DASH_BASE: ${{ steps.dash-base.outcome }}
+          DASH_BASE_JSON: ${{ steps.dash-base.outputs.json }}
           ONLY_OLD: ${{ steps.only-old.outcome }}
         run: |
           test "$BASE_DATA" = failure
           test -z "$BASE_DATA_JSON"
+          test "$DASH_BASE" = failure
+          test -z "$DASH_BASE_JSON"
           test "$ONLY_OLD" = failure
 
       - name: Upload HTML report

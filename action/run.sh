@@ -188,8 +188,9 @@ fi
 } >> "$GITHUB_OUTPUT"
 
 if [[ "$comment" == true && -f "$markdown" ]]; then
-  # One comment per comparison: the old/new pair, or the changed folder.
-  if [[ "$mode" == diff ]]; then key=("$IN_OLD" "$IN_NEW"); else key=(changed "${IN_PATH:-.}"); fi
+  # One comment per comparison: the old/new pair, or the changed folder with
+  # an empty first part, which a diff run (old is required) never has.
+  if [[ "$mode" == diff ]]; then key=("$IN_OLD" "$IN_NEW"); else key=("" "${IN_PATH:-.}"); fi
   bash "$GITHUB_ACTION_PATH/action/comment.sh" "$markdown" "${key[@]}" \
     || echo "::warning::Pull request comment failed; the diff result is unaffected."
 fi
